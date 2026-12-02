@@ -25,5 +25,7 @@ Vite + React + TypeScript + Firebase, hash routing, back-office at `/admin/`.
 - Buying/requests: “Ask about it” → inline form in the lightbox (`components/Enquire.tsx`, same structure and
   wording as dovsky's `Inquire.tsx`), sent via Formspree (`VITE_FORMSPREE_ID` repo variable, same inbox as dovsky)
   + an Instagram DM link. No checkout. Email on the About page stays copyable text (no mailto: links).
-- Deploy: GitHub Pages via `.github/workflows/deploy-pages.yml` → https://dovskyrick.github.io/nhecus/
+- Deploy: Firebase Hosting (project `nhecus-8a546`), same as dovsky. Push to the default branch →
+  `.github/workflows/firebase-hosting-merge.yml` → live (nhecus.com / nhecus-8a546.web.app); PRs get a preview URL.
+  Needs the `FIREBASE_SERVICE_ACCOUNT_NHECUS_8A546` repo secret. Hosting only — rules are published by hand.
 - Human-in-the-loop setup steps: `docs/HIL-setup.md`; custom domain: `docs/HIL-custom-domain.md`.

@@ -1,6 +1,6 @@
 # nhecus
 
-Ink pen illustration — **nhecus.com** (for now: https://dovskyrick.github.io/nhecus/).
+Ink pen illustration — **nhecus.com** (Firebase Hosting; also https://nhecus-8a546.web.app).
 
 Sibling of the oil-painting site dovsky.com, built on the same architecture
 (Vite + React + TypeScript + Firebase, back-office at `/admin/`).
@@ -16,11 +16,11 @@ dovsky.com) plus an Instagram DM link — no checkout.
 
 ```
 .
-├── .github/workflows/deploy-pages.yml   build website/ → GitHub Pages on every push
-├── docs/HIL-setup.md                    things only a human can click (Firebase, Pages, domain)
+├── .github/workflows/                   build website/ → Firebase Hosting (live on push, preview on PRs)
+├── docs/HIL-setup.md                    things only a human can click (Firebase, hosting, domain)
 └── website/                             the site + /admin/ back-office (see website/README.md)
 ```
 
-**Back-office:** https://dovskyrick.github.io/nhecus/admin/ (email + password, Firebase Auth).
+**Back-office:** https://nhecus.com/admin/ (email + password, Firebase Auth).
 
 The code is public; the artwork is not free to reuse — all drawings © nhecus, all rights reserved.

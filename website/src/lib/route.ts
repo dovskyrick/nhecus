@@ -1,4 +1,4 @@
-// Hash routing — works on GitHub Pages without server rewrites.
+// Hash routing — works on any static host without server rewrites.
 //   #show            The Show (default)
 //   #library         list of collections
 //   #library/<id>    one collection
