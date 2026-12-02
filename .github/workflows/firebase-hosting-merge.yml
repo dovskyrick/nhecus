@@ -1,0 +1,47 @@
+# Push to the default branch: build website/ (site + /admin/ back-office) and deploy it to the
+# live Firebase Hosting channel (nhecus.com). Hosting only — rules are published by hand.
+# Same setup as dovskyrick/dovsky → dovsky-alt.
+name: Deploy live
+
+on:
+  push:
+    branches: [claude/gallant-mccarthy-ckexb4, main]
+    paths: ['website/**', '.github/workflows/firebase-hosting-merge.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-live
+  cancel-in-progress: false
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Build website
+        working-directory: website
+        env:
+          # Formspree form for "Ask about it" — same inbox as dovsky.com (repo variable).
+          VITE_FORMSPREE_ID: ${{ vars.VITE_FORMSPREE_ID }}
+          # Optional fallback only — the handle is normally set in the back-office (About & contact).
+          VITE_INSTAGRAM_HANDLE: ${{ vars.VITE_INSTAGRAM_HANDLE }}
+        run: npm ci && npm run build
+
+      - name: Deploy to live
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_NHECUS_8A546 }}
+          projectId: nhecus-8a546
+          entryPoint: website
+          channelId: live

@@ -1,31 +1,47 @@
-# HIL — connect nhecus.com (Namecheap → GitHub Pages)
+# HIL — Firebase Hosting + nhecus.com
 
-No Firebase deploy needed: GitHub Pages keeps hosting the site. Each step is exactly 23 words.
+The site moves from GitHub Pages to **Firebase Hosting** (project `nhecus-8a546`), the same way
+dovsky.com is hosted. Claude has already written the workflows; these are the clicks only you can do.
 
-## 1. [ ] Firebase?
-No Firebase Hosting is needed. GitHub Pages keeps serving the site; Firebase stays only for drawings, login and images. Nothing to deploy there.
+## 1. [ ] Turn on Hosting
+Firebase console → nhecus project → Build → Hosting → Get started. Click through the wizard, but skip
+the "firebase init" / "deploy" commands: the GitHub workflow does the deploying.
 
-## 2. [ ] Namecheap DNS
-Namecheap, open Domain List, Manage, Advanced DNS: delete the parking records, then add four A records for host @: 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153.
+## 2. [ ] Give GitHub permission to deploy (service-account secret)
+The workflows expect a repo secret named **`FIREBASE_SERVICE_ACCOUNT_NHECUS_8A546`**. Pick **one** way:
+- **Easiest (CLI on your computer):** in a checkout of this repo, run `cd website`, then `npx firebase-tools login`,
+  then `npx firebase-tools init hosting:github`. Choose repo `dovskyrick/nhecus`. When it asks to set up
+  workflows or overwrite files, answer **No**: they already exist. It creates the service account and uploads the
+  secret for you; check the secret's name matches the one above.
+- **By hand:** Google Cloud console (project nhecus-8a546) → IAM & Admin → Service accounts → Create:
+  give it the roles *Firebase Hosting Admin*, *API Keys Viewer* and *Cloud Run Viewer*. Then Keys → Add key → JSON.
+  In GitHub: nhecus repo → Settings → Secrets and variables → Actions → **Secrets** → New repository secret,
+  name `FIREBASE_SERVICE_ACCOUNT_NHECUS_8A546`, paste the whole JSON. Delete the JSON file afterwards.
+  Never commit it.
 
-## 3. [ ] www record
-Still in Advanced DNS, add a CNAME record: host www, value dovskyrick.github.io. Save everything, then wait up to an hour for DNS propagation.
+## 3. [ ] First deploy
+Actions tab → **Deploy live** → Run workflow. When it is green, the site is at
+**https://nhecus-8a546.web.app** (and `/admin/` for the back-office).
 
-## 4. [ ] GitHub custom domain
-In the nhecus repo: Settings, Pages, Custom domain, type nhecus.com, Save. Wait for the green DNS check to pass, then tick Enforce HTTPS.
+## 4. [ ] Connect nhecus.com
+Firebase → Hosting → **Add custom domain** → `nhecus.com` (then once more for `www.nhecus.com`, set to redirect
+to nhecus.com). Firebase shows the DNS records to use.
 
-## 5. [ ] Base path
-Settings, Secrets and variables, Actions, Variables tab: add BASE_PATH with value / so all links work at the domain root instead of /nhecus/.
+## 5. [ ] Namecheap DNS
+Namecheap → Domain List → Manage → Advanced DNS. **Delete** the old GitHub Pages records (the four
+`185.199.x.153` A records and the `www` CNAME to dovskyrick.github.io) and any parking records. Then add exactly
+the records Firebase showed: usually a TXT record for verification and A record(s) for `@`, plus what it lists for `www`.
+Wait for Firebase to say *Connected*; the HTTPS certificate can take up to a few hours.
 
-## 6. [ ] Redeploy
-Actions tab, Deploy website to GitHub Pages, Run workflow. After about a minute or two, nhecus.com serves the site and nhecus.com/admin the back-office.
+## 6. [ ] Firebase login domain
+Authentication → Settings → Authorized domains: make sure `nhecus.com` and `www.nhecus.com` are listed
+(`nhecus-8a546.web.app` and `.firebaseapp.com` usually are already). Otherwise the back-office sign-in fails.
 
-## 7. [ ] Firebase login domain
-Open Firebase console, Authentication, Settings, Authorized domains: add both nhecus.com and www.nhecus.com, otherwise the back-office sign-in fails with an unauthorized domain error message.
-
-## 8. [ ] Protect the domain
-Optional but wise against takeovers: GitHub profile Settings, Pages, Add a verified domain, nhecus.com, then add the TXT record GitHub shows into Namecheap.
+## 7. [ ] Switch off GitHub Pages
+nhecus repo → Settings → Pages: remove the custom domain if you set one, then under Build and deployment
+choose **Unpublish site** / source *None*. The old Pages workflow has been deleted. The `BASE_PATH` repo
+variable is no longer used and can be deleted.
 
 ---
-Steps 5 and 6 go together: once the domain is on, the site must be rebuilt for the root address, or images and the admin page break.
 When nhecus.com loads, ask Claude to switch the repo links and docs to the new address.
+Rules (`firestore.rules`, `storage.rules`) are still published by hand in the console, as before.

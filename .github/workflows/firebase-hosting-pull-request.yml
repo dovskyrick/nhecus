@@ -1,0 +1,42 @@
+# Every pull request: build website/, then deploy it to a temporary Firebase preview URL
+# (posted as a comment on the PR). The live site is not touched.
+name: Build & preview on PR
+
+on:
+  pull_request:
+    paths: ['website/**', '.github/workflows/**']
+
+permissions:
+  checks: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  build_and_preview:
+    # Secrets are not available to PRs from forks.
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Build website
+        working-directory: website
+        env:
+          VITE_FORMSPREE_ID: ${{ vars.VITE_FORMSPREE_ID }}
+          VITE_INSTAGRAM_HANDLE: ${{ vars.VITE_INSTAGRAM_HANDLE }}
+        run: npm ci && npm run build
+
+      - name: Deploy preview channel
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_NHECUS_8A546 }}
+          projectId: nhecus-8a546
+          entryPoint: website
+          expires: 7d

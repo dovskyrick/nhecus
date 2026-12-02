@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 // Two pages, one build:
 //   /         -> public site   (index.html)
 //   /admin/   -> back-office   (admin/index.html)
-// BASE_PATH is only set for GitHub Pages ("/<repo>/"); Firebase Hosting uses "/".
+// Served from the domain root by Firebase Hosting. BASE_PATH is a leftover override (GitHub Pages era).
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   plugins: [react()],
